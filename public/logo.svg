@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 36 272 244" role="img" aria-label="FloodPrint">
+  <!-- tetes air -->
+  <path fill="none" stroke="#0b5aa8" stroke-width="12" stroke-linecap="round" d="M80 207C62 190 55 172 55 150C55 108 105 85 153 45C201 85 252 108 252 150C252 163 250 172 247 180"/>
+  <!-- sinyal -->
+  <g fill="none" stroke="#0b5aa8" stroke-linecap="round">
+    <path stroke-width="8" d="M123 112C140 95 168 95 185 112"/>
+    <path stroke-width="7" d="M134 124C145 114 163 114 174 124"/>
+    <path stroke-width="6" d="M145 135C150 131 158 131 163 135"/>
+  </g>
+  <!-- pipa -->
+  <path fill="#0d6ab8" d="M101 213C101 170 122 141 162 141H196C225 143 238 171 238 213Z"/>
+  <path fill="#0a3f7a" d="M185 141H196C225 143 238 171 238 213H212C212 172 203 150 185 141Z"/>
+  <ellipse cx="160" cy="192" rx="50" ry="48" fill="#1583d0"/>
+  <ellipse cx="161" cy="196" rx="34" ry="33" fill="#072f5f"/>
+  <!-- air keluar -->
+  <path fill="#35b4ee" d="M129 205C150 187 178 193 196 211C211 226 228 229 246 224C221 247 188 245 167 228C154 217 144 208 129 205Z"/>
+  <path fill="#ffffff" d="M146 204C168 203 178 220 196 231C180 231 168 224 160 215Z"/>
+  <!-- ombak -->
+  <path fill="#1a97dc" stroke="#ffffff" stroke-width="4" d="M44 233C70 200 108 196 143 214C178 234 213 252 262 213C252 252 205 268 160 249C121 232 86 205 44 233Z"/>
+  <path fill="#0b5aa8" d="M72 250C100 226 134 232 166 250C197 267 232 266 265 239C245 281 196 288 156 268C126 251 100 242 72 250Z"/>
+  <!-- percikan -->
+  <g fill="#1a97dc">
+    <path d="M258 214C256 196 268 187 280 182C284 198 275 211 258 214Z"/>
+    <circle cx="287" cy="212" r="9"/>
+    <circle cx="270" cy="232" r="6"/>
+  </g>
+</svg>

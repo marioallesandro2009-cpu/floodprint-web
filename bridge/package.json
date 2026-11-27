@@ -1,0 +1,16 @@
+{
+  "name": "floodprint-bridge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=../.env.local --env-file=.env bridge.mjs",
+    "cek": "node --env-file=../.env.local --env-file=.env cek.mjs",
+    "uji": "node --env-file=../.env.local --env-file=.env bridge.mjs --uji",
+    "uji-kering": "node bridge.mjs --uji --kering",
+    "test": "node --test eta.test.mjs"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0",
+    "serialport": "^13.0.0"
+  }
+}
