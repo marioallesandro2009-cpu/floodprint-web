@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { login, logout, useAdmin } from "@/lib/data";
 import type { EducationItem } from "@/lib/types";
@@ -65,9 +66,14 @@ export default function AdminPanel({ builtin }: { builtin: EducationItem[] }) {
           <h1 className="title">Admin</h1>
           <p className="text-sm text-muted">{admin.email}</p>
         </div>
-        <button type="button" className="btn-soft" onClick={() => void logout()}>
-          Keluar
-        </button>
+        <div className="flex gap-2">
+          <Link href="/kamera" className="btn-soft">
+            Kamera pemantau
+          </Link>
+          <button type="button" className="btn-soft" onClick={() => void logout()}>
+            Keluar
+          </button>
+        </div>
       </div>
       <div className="flex gap-2 overflow-x-auto rounded-full bg-dark p-1">
         {TABS.map((name) => (

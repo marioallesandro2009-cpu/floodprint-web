@@ -14,6 +14,7 @@ Companion repositories: Android app in `floodprint-android`.
 | Folder | What |
 |---|---|
 | `src/` | Next.js 16 app: live map, drain view, alerts, news, education, admin (full CRUD) |
+| `src/app/kamera` | Camera mode: reads water height and debris from a webcam instead of the sensors |
 | `bridge/` | Node.js bridge: reads the ESP32-C3 over USB serial, estimates time-to-full, writes to Firestore |
 | `content/` | Built-in flood education articles (Indonesian) |
 | `firestore.rules` | Everyone reads, only admin accounts write |
@@ -34,6 +35,12 @@ Do not publish it in that mode.
 
 Setup of Firebase and the device: see [SETUP.md](SETUP.md).
 
+## Camera mode (no hardware)
+
+Open `/kamera` on localhost, point the webcam at the side of a clear channel with dyed water, and calibrate.
+It writes the same data as the USB bridge, so the web and the Android app work unchanged.
+Steps are in [SETUP.md](SETUP.md). Unit tests: `node --test src/lib/vision.test.mjs`.
+
 ## Bridge
 
 ```bash
@@ -46,5 +53,6 @@ npm test         # unit tests for the time-to-full estimate
 
 ## Notes
 
+- Camera mode is tested with a synthetic image only, not yet with a real camera and water.
 - Thresholds in the firmware are first estimates for a model tank and need calibration.
 - The estimate of time-to-full is unit tested, but has not yet been checked against a real tank.
