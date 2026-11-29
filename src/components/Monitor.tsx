@@ -52,12 +52,21 @@ export default function Monitor() {
       <DrainHero site={site} alert={alerts.find((a) => a.siteId === site.id)} state={link(site, now)} online={isOnline(site, now)} />
       <Wave />
 
-      {/* Peta menempel ke tepi kiri layar; daftar titik menumpang di kanannya, agak turun. */}
-      <section aria-label="Titik pantau" className="bleed relative mt-6 lg:mb-16">
-        <div className="h-96 lg:h-[30rem] lg:w-[72%]">
-          <SiteMap sites={sites} selected={site.id} onSelect={onSelect} />
+      <section aria-label="Titik pantau" className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="h-72 overflow-hidden rounded-3xl border border-line sm:h-96">
+          {sites.some((s) => s.lat || s.lng) ? (
+            <SiteMap sites={sites} selected={site.id} onSelect={onSelect} />
+          ) : (
+            <div className="grid size-full place-items-center bg-tint p-6 text-center">
+              <div>
+                <span className="drop-pin mx-auto mb-5 block size-10 bg-primary" aria-hidden="true" />
+                <p className="text-lg font-bold text-dark">Lokasi titik belum diatur</p>
+                <p className="mx-auto mt-1 max-w-xs text-sm text-muted">Peta muncul setelah admin mengisi lokasi titik pantau di menu Admin, bagian Titik.</p>
+              </div>
+            </div>
+          )}
         </div>
-        <div className="relative z-[500] mx-4 -mt-10 rounded-3xl bg-white p-5 shadow-xl lg:absolute lg:right-[6%] lg:top-20 lg:m-0 lg:w-[24rem]">
+        <div className="rounded-3xl border border-line bg-white p-5">
           <p className="text-sm font-semibold text-muted">{sites.length} titik dipantau</p>
           <h2 className="mt-1 text-3xl font-extrabold leading-tight tracking-tight">{site.name}</h2>
           <p className="mt-1 text-muted">{site.address || "Lokasi belum diatur"}</p>

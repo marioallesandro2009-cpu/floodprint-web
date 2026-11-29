@@ -17,17 +17,27 @@ export default function SiteMap({ sites, selected, onSelect }: { sites: Site[]; 
     let dead = false;
     let created: LeafletMap | null = null;
     // Leaflet menyentuh window, jadi dimuat hanya di browser.
-    void import("leaflet").then((L) => {
+    // Dimuat baru setelah petanya hampir terlihat.
+    const load = () => void import("leaflet").then((L) => {
       if (dead || !box.current) return;
-      created = L.map(box.current, { scrollWheelZoom: false }).setView([-6.2, 106.8], 12);
+      created = L.map(box.current, { scrollWheelZoom: false, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false }).setView([-6.2, 106.8], 12);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
+        updateWhenIdle: true,
+        keepBuffer: 1,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(created);
       setMap({ L, map: created, layer: L.layerGroup().addTo(created) });
     });
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      watcher.disconnect();
+      load();
+    }, { rootMargin: "200px" });
+    watcher.observe(box.current!);
     return () => {
       dead = true;
+      watcher.disconnect();
       created?.remove();
       fitted.current = "";
     };

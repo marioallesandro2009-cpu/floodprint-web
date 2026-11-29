@@ -73,9 +73,9 @@ export default function DrainHero({ site, alert, state, online }: { site: Site; 
         {level === "red" && <div className="absolute inset-y-0 left-0 w-[96%] bg-level-red [clip-path:polygon(0_0,100%_0,88%_100%,0_92%)] sm:w-[78%]" />}
         {level === "yellow" && <div className="absolute inset-0 bg-level-yellow [clip-path:polygon(0_0,100%_0,100%_70%,0_100%)]" />}
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-10">
-          <h1 className={`text-6xl font-extrabold leading-[0.95] tracking-tighter sm:text-8xl ${onColor}`}>
+          <h2 className={`text-6xl font-extrabold leading-[0.95] tracking-tighter sm:text-8xl ${onColor}`}>
             {empty ? "Belum ada data" : LEVELS[level].label}
-          </h1>
+          </h2>
           <p className={`mt-3 max-w-[17rem] text-lg font-semibold sm:max-w-md sm:text-xl ${onColor}`}>{why}</p>
           <p className={`mt-1 max-w-[17rem] text-sm sm:max-w-md ${onColor}`}>
             {site.name} · {state}

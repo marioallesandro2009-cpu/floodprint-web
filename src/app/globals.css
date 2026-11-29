@@ -3,6 +3,7 @@
 /* Warna diambil dari logo: biru tua pipa, biru ombak, biru muda percikan. */
 @theme {
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
   --color-primary: #0b5aa8;
   --color-accent: #1a97dc;
   --color-dark: #072f5f;

@@ -22,6 +22,8 @@ export default function Maket({ params = parseParams({}) }: { params?: Params })
   const [labels, setLabels] = useState(params.labels);
   const [shown, setShown] = useState(fixedCm ?? (auto ? 0 : 4));
   const [failed, setFailed] = useState(false);
+  const [full, setFull] = useState(false);
+  const frameBox = useRef<HTMLDivElement>(null);
 
   const canvas = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -58,7 +60,10 @@ export default function Maket({ params = parseParams({}) }: { params?: Params })
     let cleanup = () => {};
     const target = canvas.current!;
 
-    void import("./scene").then(({ createScene, LABELS }) => {
+    // Model 3D berat: dibuat saat pertama terlihat dan tidak digambar selagi di luar layar.
+    let visible = record;
+    let begun = false;
+    const start = () => void import("./scene").then(({ createScene, LABELS }) => {
       if (stopped) return;
       let model: ReturnType<typeof createScene>;
       try {
@@ -82,6 +87,10 @@ export default function Maket({ params = parseParams({}) }: { params?: Params })
         const dt = Math.min(1, (now - last) / 1000);
         last = now;
         const state = live.current;
+        if (!visible) {
+          frame = requestAnimationFrame(loop);
+          return;
+        }
         const paused = record && !state.playing && fixedCm === null;
         if (!paused) clock += dt;
         if (state.playing) {
@@ -120,12 +129,47 @@ export default function Maket({ params = parseParams({}) }: { params?: Params })
       };
     });
 
+    const watcher = new IntersectionObserver(([entry]) => {
+      visible = record || entry.isIntersecting;
+      if (visible && !begun) {
+        begun = true;
+        start();
+      }
+    }, { rootMargin: "150px" });
+    watcher.observe(target);
+
     return () => {
       stopped = true;
+      watcher.disconnect();
       cancelAnimationFrame(frame);
       cleanup();
     };
   }, [record, fixedCm]);
+
+  // Layar penuh: lapisan penutup (jalan di semua HP), ditambah mode layar penuh browser bila tersedia.
+  function toggleFull() {
+    const next = !full;
+    setFull(next);
+    if (next) void frameBox.current?.requestFullscreen?.().catch(() => {});
+    else if (document.fullscreenElement) void document.exitFullscreen();
+  }
+  useEffect(() => {
+    if (!full) return;
+    const leave = () => {
+      if (!document.fullscreenElement) setFull(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFull(false);
+    };
+    document.addEventListener("fullscreenchange", leave);
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("fullscreenchange", leave);
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [full]);
 
   // Pintasan keyboard hanya di mode rekam, supaya tidak mengganggu halaman biasa.
   useEffect(() => {
@@ -155,7 +199,7 @@ export default function Maket({ params = parseParams({}) }: { params?: Params })
   ];
 
   const stage = (
-    <div className={`relative aspect-video overflow-hidden bg-[#eef6fc] ${record ? "w-[min(100vw,177.78vh)]" : "w-full rounded-2xl border border-line"}`}>
+    <div className={`relative aspect-video overflow-hidden bg-[#eef6fc] ${record ? "w-[min(100vw,177.78vh)]" : full ? "w-[min(100%,calc((100dvh-11rem)*1.7778))] shrink-0 landscape:w-[min(100%,calc((100dvh-6rem)*1.7778))]" : "w-full rounded-2xl border border-line"}`}>
       <canvas ref={canvas} aria-label="3D model of the three-gallon maquette" className="absolute inset-0 h-full w-full touch-pan-y" />
       <div ref={layer} className={`pointer-events-none absolute inset-0 ${labels ? "" : "hidden"}`} style={{ containerType: "inline-size" }}>
         {names.map(([id, text]) => (
@@ -163,14 +207,22 @@ export default function Maket({ params = parseParams({}) }: { params?: Params })
             key={id}
             data-id={id}
             style={{ display: "none", fontSize: "max(9px, 1.15cqw)" }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-pre rounded-xl text-center leading-tight bg-white/95 px-[0.7em] py-[0.15em] font-bold text-dark shadow-sm data-[flooded=true]:bg-level-red data-[flooded=true]:text-white"
+            data-small={/^[ABC]$/.test(id) ? "house" : "part"}
+            className="data-[small=part]:@max-lg:hidden absolute -translate-x-1/2 -translate-y-1/2 whitespace-pre rounded-xl text-center leading-tight bg-white/95 px-[0.7em] py-[0.15em] font-bold text-dark shadow-sm data-[flooded=true]:bg-level-red data-[flooded=true]:text-white"
           >
-            {text}
+            {/^[ABC]$/.test(id) ? (
+              <>
+                <span className="@max-lg:hidden">{text}</span>
+                <span className="hidden @max-lg:inline">{id}</span>
+              </>
+            ) : (
+              text
+            )}
           </span>
         ))}
       </div>
       {labels && (
-        <p className="pointer-events-none absolute bottom-[2%] right-[2%] rounded-full bg-dark px-3 py-1 text-xs font-bold text-white sm:text-base">
+        <p className="pointer-events-none absolute bottom-[2%] right-[2%] rounded-full bg-dark px-2 py-0.5 text-[10px] font-bold text-white sm:px-3 sm:py-1 sm:text-base">
           3D model · simulated water {shown.toFixed(1)} cm
         </p>
       )}
@@ -189,9 +241,10 @@ export default function Maket({ params = parseParams({}) }: { params?: Params })
   }
 
   return (
-    <div className="space-y-3">
+    <div ref={frameBox} className={full ? "fixed inset-0 z-[3000] flex flex-col items-center justify-center gap-3 overflow-y-auto bg-[#eef6fc] p-3" : "space-y-3"}>
       {stage}
-      <div className="flex flex-wrap items-center gap-2">
+      {full && <p className="text-sm text-muted sm:hidden landscape:hidden">Putar HP ke posisi mendatar supaya modelnya lebih lebar.</p>}
+      <div className={`flex flex-wrap items-center gap-2 ${full ? "w-full max-w-5xl justify-center" : ""}`}>
         <button type="button" className="btn" onClick={toggle}>
           {playing ? "Jeda" : "Naikkan air"}
         </button>
@@ -211,6 +264,9 @@ export default function Maket({ params = parseParams({}) }: { params?: Params })
           Air
           <input type="range" min={0} max={MAX_CM} step={0.1} value={shown} onChange={(e) => setLevel(Number(e.target.value))} className="w-full" />
         </label>
+        <button type="button" className="btn-soft" aria-pressed={full} onClick={toggleFull}>
+          {full ? "✕ Tutup layar penuh" : "⛶ Layar penuh"}
+        </button>
       </div>
     </div>
   );
