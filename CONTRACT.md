@@ -46,3 +46,19 @@ Dokumen `settings/news` (saringan berita media, diterapkan web dan app):
   Ambil berita lewat GET /api/news?q=<kata,kata> lalu buang yang disembunyikan.
 
 Collection `admins/{uid}`: penanda akun admin (lihat firestore.rules).
+
+## RANCANGAN, BELUM DIPAKAI: Giliran Jemput
+Demo /jemput saat ini menyimpan keadaan di memori server (/api/jemput) dan TIDAK menulis ke Firestore.
+Bentuk di bawah hanya rancangan bila nanti dipindah ke Firestore.
+
+Collection `households/{houseId}`:
+  siteId: string (titik/kamera yang mengawasi), label: string, floorCm: number (tinggi lantai dari tanda acuan),
+  people: [{ id, name, needs: string, vulnerable: boolean, difficulty: 1-3, pickupSeconds: number }],
+  stickerCode: string (isi QR di pintu)
+
+Collection `pickups/{personId}`:
+  houseId: string, siteId: string,
+  status: "waiting" | "escalated_sar" | "claimed" | "picked_up" | "arrived" | "verified" | "refused" | "not_found",
+  helperUid: string | null, round: number, declined: string[],
+  broadcastAt, claimedAt?, pickedAt?, arrivedAt?, verifiedAt?: timestamp
+  (arrived = kuning, verified = hijau; refused/not_found = merah, tidak pernah dianggap aman)
