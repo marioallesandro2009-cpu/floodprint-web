@@ -1,7 +1,7 @@
 import Link from "next/link";
 import AlertList from "@/components/AlertList";
 import HomeNews from "@/components/HomeNews";
-import ModelEmbed from "@/components/ModelEmbed";
+import Maket from "@/components/maket/Maket";
 import Monitor from "@/components/Monitor";
 
 function Heading({ title, href, className = "" }: { title: string; href?: string; className?: string }) {
@@ -30,8 +30,8 @@ export default function Home() {
         <AlertList max={4} />
       </section>
       <section className="mt-16 lg:mr-[10%]">
-        <Heading title="Maket alat" />
-        <ModelEmbed />
+        <Heading title="Maket Giliran Jemput" />
+        <Maket />
       </section>
     </div>
   );
